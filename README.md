@@ -1,5 +1,3 @@
-<img width="522" height="87" alt="image" src="https://github.com/user-attachments/assets/854070ba-1bca-4464-99ea-9b36ac1cce69" /><img width="1920" height="1032" alt="image" src="https://github.com/user-attachments/assets/af4711ad-1d2c-4d84-bc51-37ce1ba0d3d9" /># TENG计算器 (TENG Calculator)
-
 <p align="center">
   <b>一款运行在 Wear OS 智能手表上的科学计算器</b><br/>
   单应用独立运行 · 纯 Kotlin + Jetpack Compose 打造
