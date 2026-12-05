@@ -115,6 +115,9 @@ private val FEATURE_SCREENS: Set<String> = setOf(
     SCREEN_CHEM_CALC, SCREEN_PERIODIC_TABLE, SCREEN_VALENCE
 )
 
+/** 小组件可直达的页面：最近功能 + 「全部功能」入口。 */
+private val WIDGET_TARGET_SCREENS: Set<String> = FEATURE_SCREENS + RecentFeatures.FEATURE_ALL
+
 private fun screenDepth(screen: String): Int = when (screen) {
     SCREEN_CALCULATOR -> 0
     SCREEN_SETTINGS, SCREEN_EXTENSION -> 1
@@ -207,7 +210,7 @@ private fun AppRoot(
         calcViewModel.onAppBackground()
     }
 
-    val hasPendingFeature = pendingFeature?.let { it in FEATURE_SCREENS } == true
+    val hasPendingFeature = pendingFeature?.let { it in WIDGET_TARGET_SCREENS } == true
 
     var showIntro by remember {
         // 从小组件直接进入功能时不展示首次启动引导，避免多等 4 秒。
@@ -228,7 +231,7 @@ private fun AppRoot(
     }
 
     var screen by rememberSaveable {
-        mutableStateOf(pendingFeature?.takeIf { it in FEATURE_SCREENS } ?: SCREEN_CALCULATOR)
+        mutableStateOf(pendingFeature?.takeIf { it in WIDGET_TARGET_SCREENS } ?: SCREEN_CALCULATOR)
     }
     var plotExpression by rememberSaveable { mutableStateOf("sin(x)") }
     var plotXRange by rememberSaveable { mutableFloatStateOf(10f) }
@@ -241,7 +244,10 @@ private fun AppRoot(
     // 小组件点击：直接跳到对应功能页；消费后清空，允许再次打开同一个功能。
     LaunchedEffect(pendingFeature) {
         val feature = pendingFeature ?: return@LaunchedEffect
-        if (feature in FEATURE_SCREENS) {
+        if (feature == RecentFeatures.FEATURE_ALL) {
+            pendingExit.value = false
+            screen = SCREEN_EXTENSION
+        } else if (feature in FEATURE_SCREENS) {
             pendingExit.value = false
             if (feature == SCREEN_HISTORY) calcViewModel.commitSession()
             screen = feature

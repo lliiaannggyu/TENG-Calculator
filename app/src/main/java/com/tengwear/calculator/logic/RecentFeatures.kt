@@ -13,6 +13,9 @@ object RecentFeatures {
     /** 腕启通过 open.extras 传给 MainActivity 的功能 id。 */
     const val EXTRA_FEATURE = "com.tengwear.calculator.extra.FEATURE"
 
+    /** 小组件「全部功能」使用的目标 id，对应 MainActivity 的 SCREEN_EXTENSION。 */
+    const val FEATURE_ALL = "extension"
+
     /** 小组件在腕启里的稳定 id，发布后不要修改。 */
     const val WIDGET_ID = "recent_features"
 
