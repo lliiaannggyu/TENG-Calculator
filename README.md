@@ -105,11 +105,9 @@ app/src/main/java/com/tengwear/calculator/
 
 > ⚠️ **签名说明**：`assembleRelease` 需要配置签名密钥。本项目未内置任何密钥，请参考 [Android 官方文档](https://developer.android.com/studio/publish/app-signing) 在 `app/build.gradle.kts` 的 `release` 闭包中配置你的 keystore。`.gitignore` 已忽略 `*.keystore` / `*.jks`，切勿将密钥提交到仓库。
 
-## 开源协议
+## 许可
 
-本项目基于 **GNU General Public License v3.0 (GPL-3.0)** 开源，详见 [LICENSE](LICENSE) 文件。
-
-GPL-3.0 是一款强 copyleft 协议：任何分发（含修改后分发）本项目软件的行为，都必须以相同协议开源其完整对应源代码。如需将本项目的衍生作品用于闭源分发，请先获得授权。
+本项目以 [GNU Affero General Public License v3.0](LICENSE)（AGPL-3.0）发布，详见 [LICENSE](LICENSE)。
 
 ## 贡献
 
