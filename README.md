@@ -30,7 +30,7 @@
 - **进制转换**：二进制 / 八进制 / 十进制 / 十六进制互转
 - **单位换算**：常见物理量单位转换
 - **化学工具**：元素周期表、化合价计算、化学方程式配平、物质的量相关计算
-- **个性化设置**：显示缩放、震动反馈、滑动退出开关、屏幕样式、配色主题、扩展功能排序
+- **个性化设置**：显示缩放、震动反馈、滑动退出开关、屏幕样式、配色主题、扩展功能排序、添加腕启小组件支持
 - **配色主题**：默认蓝、网易红、初音绿、天依蓝、哔哩粉，在「设置 → 配色主题」即时切换并持久化
 - **方形屏 / 圆屏适配**：支持圆屏与方形、长方形屏幕。默认「自动适配」跟随系统报告的屏幕形状，也可在「设置 → 屏幕样式」手动选择自动适配 / 圆屏 / 方屏。圆屏沿用 Wear 的缩放形变列表与边缘返回按钮；方屏使用普通列表与直线滚动指示器，返回按钮放在列表末尾居中（参考 WearPomodoro 的方屏适配方式）
 
@@ -80,11 +80,9 @@ app/src/main/java/com/tengwear/calculator/
 1. 克隆仓库：
 
    ```bash
-<<<<<<< HEAD
-   git clone https://github.com/exefuer/TENG-Calculator.git
-=======
    git clone https://github.com/lliiaannggyu/TENG-Calculator.git
->>>>>>> lliiaannggyu/main
+   # 或 Fork 仓库
+   git clone https://github.com/exefuer/TENG-Calculator.git
    cd TENG-Calculator
    ```
 
@@ -108,11 +106,9 @@ app/src/main/java/com/tengwear/calculator/
 
 > ⚠️ **签名说明**：`assembleRelease` 需要配置签名密钥。本项目未内置任何密钥，请参考 [Android 官方文档](https://developer.android.com/studio/publish/app-signing) 在 `app/build.gradle.kts` 的 `release` 闭包中配置你的 keystore。`.gitignore` 已忽略 `*.keystore` / `*.jks`，切勿将密钥提交到仓库。
 
-## 开源协议
+## 许可
 
-本项目基于 **GNU General Public License v3.0 (GPL-3.0)** 开源，详见 [LICENSE](LICENSE) 文件。
-
-GPL-3.0 是一款强 copyleft 协议：任何分发（含修改后分发）本项目软件的行为，都必须以相同协议开源其完整对应源代码。如需将本项目的衍生作品用于闭源分发，请先获得授权。
+本项目以 [GNU Affero General Public License v3.0](LICENSE)（AGPL-3.0）发布，详见 [LICENSE](LICENSE)。
 
 ## 贡献
 
