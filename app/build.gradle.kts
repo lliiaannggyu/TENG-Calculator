@@ -13,8 +13,8 @@ android {
         applicationId = "com.tengwear.calculator"
         minSdk = 29
         targetSdk = 35
-        versionCode = 3
-        versionName = "3.0"
+        versionCode = 5
+        versionName = "5.0"
 
         // ★ 只保留中英文资源，删掉依赖库带进来的其他语言资源
         resourceConfigurations += listOf("zh", "en")

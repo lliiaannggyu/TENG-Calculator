@@ -114,8 +114,8 @@ fun AboutScreen(
                         InfoRow(label = "应用", value = "TENG 计算器")
                         InfoRow(label = "版本", value = "1.0.0")
                         InfoRow(label = "平台", value = "Wear OS")
-                        InfoRow(label = "开发者", value = "TENG")
-                        InfoRow(label = "此版修改者", value = "EXEFUER")
+                        InfoRow(label = "开发者1", value = "TENG")
+                        InfoRow(label = "开发者2", "EXEFUER")
                     }
                 }
 
@@ -154,6 +154,7 @@ fun AboutScreen(
                                 .padding(bottom = 6.dp)
                         )
                         DevMessage("本应用由 TENG 耗时 1.5 天熬夜制作。")
+                        DevMessage("EXEFUER更新")
                         DevMessage("本应用没有 BUG，都是特性。")
                         DevMessage("欢迎加入交流反馈吐槽——全是人机、全是潜水、没有活人感的 Q 群：1081401508。")
                         DevMessage("本人做的应用都会提前发内测到这个群，所以欢迎加入。")
