@@ -22,19 +22,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
-import androidx.wear.compose.foundation.lazy.TransformingLazyColumnState
 import androidx.wear.compose.material3.AppScaffold
 import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.EdgeButton
-import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.TimeText
 import com.tengwear.calculator.ui.theme.*
 
 @Composable
 fun SettingsScreen(
-    columnState: TransformingLazyColumnState,
+    columnState: WearListState,
     scaleFactor: Float,
     hapticEnabled: Boolean,
     blockSwipeExit: Boolean,
@@ -45,12 +42,17 @@ fun SettingsScreen(
     onToggleBlockSwipeExit: () -> Unit,
     onOpenOrder: () -> Unit,
     onOpenAbout: () -> Unit,
+    screenStyleName: String,
+    onOpenScreenStyle: () -> Unit,
+    colorThemeName: String,
+    onOpenColorTheme: () -> Unit,
     onDismiss: () -> Unit
 ) {
+    val isSquareStyle = LocalScreenStyle.current == ScreenStyle.Square
     AppScaffold {
-        ScreenScaffold(
+        WearScreenScaffold(
             scrollState = columnState,
-            timeText = { TimeText() },
+            timeText = { ScreenTimeText() },
             edgeButton = {
                 EdgeButton(
                     onClick = onDismiss,
@@ -68,7 +70,7 @@ fun SettingsScreen(
                 }
             }
         ) { contentPadding ->
-            TransformingLazyColumn(
+            WearListColumn(
                 state = columnState,
                 contentPadding = contentPadding,
                 modifier = Modifier.fillMaxSize(),
@@ -220,6 +222,72 @@ fun SettingsScreen(
                     }
                 }
 
+                // ============ 屏幕样式 ============
+                item {
+                    SectionCard {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { onOpenScreenStyle() },
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "屏幕样式",
+                                    color = md_onSurface,
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.Medium
+                                )
+                                Text(
+                                    text = "当前：$screenStyleName",
+                                    color = md_onSurfaceVariant,
+                                    fontSize = 10.sp
+                                )
+                            }
+                            Text(
+                                text = "\u203A",
+                                color = md_primary,
+                                fontSize = 20.sp,
+                                fontWeight = FontWeight.Medium,
+                                modifier = Modifier.padding(start = 6.dp)
+                            )
+                        }
+                    }
+                }
+
+                // ============ 配色主题 ============
+                item {
+                    SectionCard {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { onOpenColorTheme() },
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "配色主题",
+                                    color = md_onSurface,
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.Medium
+                                )
+                                Text(
+                                    text = "当前：$colorThemeName",
+                                    color = md_onSurfaceVariant,
+                                    fontSize = 10.sp
+                                )
+                            }
+                            Text(
+                                text = "\u203A",
+                                color = md_primary,
+                                fontSize = 20.sp,
+                                fontWeight = FontWeight.Medium,
+                                modifier = Modifier.padding(start = 6.dp)
+                            )
+                        }
+                    }
+                }
+
                 // ============ 关于 ============
                 item {
                     SectionCard {
@@ -251,6 +319,10 @@ fun SettingsScreen(
                             )
                         }
                     }
+                }
+
+                if (isSquareStyle) {
+                    item { SquareBackFooter("返回计算器", onDismiss) }
                 }
             }
         }

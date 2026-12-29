@@ -23,12 +23,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
-import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.material3.AppScaffold
 import androidx.wear.compose.material3.Button
 import androidx.wear.compose.material3.ButtonDefaults
-import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.TimeText
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
@@ -52,15 +49,15 @@ fun SettingsOrderScreen(
     onReset: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    val columnState = rememberTransformingLazyColumnState()
+    val columnState = rememberWearListState()
     val spec = rememberTransformationSpec()
 
     AppScaffold {
-        ScreenScaffold(
+        WearScreenScaffold(
             scrollState = columnState,
-            timeText = { TimeText() }
+            timeText = { ScreenTimeText() }
         ) { contentPadding ->
-            TransformingLazyColumn(
+            WearListColumn(
                 state = columnState,
                 contentPadding = contentPadding,
                 modifier = Modifier.fillMaxSize(),

@@ -140,7 +140,7 @@ fun TemplateEditScreen(
 
     AppScaffold {
         ScreenScaffold(
-            timeText = { TimeText() }
+            timeText = { ScreenTimeText() }
         ) { contentPadding ->
             Column(
                 modifier = Modifier

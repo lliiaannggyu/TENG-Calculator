@@ -63,6 +63,38 @@ val ScientificKeyboard: List<List<KeyDef>> = listOf(
     )
 )
 
+// ============ 传统宫格键盘（主计算器第 3 页） ============
+
+/**
+ * 传统 4 列宫格布局：等宽等高的方格按键（圆角矩形），7 8 9 在上、1 2 3 在下，
+ * 与常见手机计算器一致。∧ = 乘方（插入 ^）。
+ */
+val GridKeyboard: List<List<KeyDef>> = listOf(
+    listOf(
+        KeyDef("AC", "A/C"),
+        KeyDef("+/-", Symbols.PLUSMIN),
+        KeyDef("%", "%"),
+        KeyDef("/", Symbols.DIVIDE)
+    ),
+    listOf(
+        KeyDef("7", "7"), KeyDef("8", "8"), KeyDef("9", "9"),
+        KeyDef("*", Symbols.TIMES)
+    ),
+    listOf(
+        KeyDef("4", "4"), KeyDef("5", "5"), KeyDef("6", "6"),
+        KeyDef("-", Symbols.MINUS)
+    ),
+    listOf(
+        KeyDef("1", "1"), KeyDef("2", "2"), KeyDef("3", "3"),
+        KeyDef("+", "+")
+    ),
+    listOf(
+        KeyDef("0", "0"), KeyDef(".", "."),
+        KeyDef("pow", "\u2227"),
+        KeyDef("=", "=")
+    )
+)
+
 // ============ 绘图键盘 ============
 
 val PlotKeyboardBasic: List<List<KeyDef>> = listOf(

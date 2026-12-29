@@ -15,14 +15,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
-import androidx.wear.compose.foundation.lazy.TransformingLazyColumnState
 import androidx.wear.compose.material3.AppScaffold
 import androidx.wear.compose.material3.Button
 import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.EdgeButton
 import androidx.wear.compose.material3.ListHeader
-import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.SurfaceTransformation
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.TimeText
@@ -35,7 +32,7 @@ private data class MenuEntry(val id: String, val onClick: () -> Unit)
 @Composable
 fun ExtensionScreen(
     order: List<String>,
-    columnState: TransformingLazyColumnState,
+    columnState: WearListState,
     onOpenHistory: () -> Unit,
     onOpenNotes: () -> Unit,
     onOpenTemplates: () -> Unit,
@@ -94,11 +91,12 @@ fun ExtensionScreen(
     }
 
     val transformationSpec = rememberTransformationSpec()
+    val isSquareStyle = LocalScreenStyle.current == ScreenStyle.Square
 
     AppScaffold {
-        ScreenScaffold(
+        WearScreenScaffold(
             scrollState = columnState,
-            timeText = { TimeText() },
+            timeText = { ScreenTimeText() },
             edgeButton = {
                 EdgeButton(
                     onClick = onDismiss,
@@ -116,7 +114,7 @@ fun ExtensionScreen(
                 }
             }
         ) { contentPadding ->
-            TransformingLazyColumn(
+            WearListColumn(
                 state = columnState,
                 contentPadding = contentPadding,
                 modifier = Modifier.fillMaxSize(),
@@ -176,6 +174,10 @@ fun ExtensionScreen(
                             )
                         }
                     }
+                }
+
+                if (isSquareStyle) {
+                    item { SquareBackFooter("返回", onDismiss) }
                 }
             }
         }

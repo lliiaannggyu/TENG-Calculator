@@ -77,7 +77,7 @@ fun EquationSolverScreen(onDismiss: () -> Unit) {
 
     AppScaffold {
         ScreenScaffold(
-            timeText = { TimeText() }
+            timeText = { ScreenTimeText() }
         ) { paddingValues ->
             Box(
                 modifier = Modifier

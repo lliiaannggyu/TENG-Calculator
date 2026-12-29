@@ -34,11 +34,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
-import androidx.wear.compose.foundation.lazy.TransformingLazyColumnState
-import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.material3.AppScaffold
-import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.TimeText
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
@@ -60,12 +56,12 @@ fun ChemistryBalanceScreen(
     var input by remember { mutableStateOf("") }
     var result by remember { mutableStateOf<ChemistryResult?>(null) }
 
-    val columnState = rememberTransformingLazyColumnState()
+    val columnState = rememberWearListState()
 
     AppScaffold {
-        ScreenScaffold(
+        WearScreenScaffold(
             scrollState = columnState,
-            timeText = { TimeText() }
+            timeText = { ScreenTimeText() }
         ) { contentPadding ->
             when (stage) {
                 ChemStage.EDIT -> Box(
@@ -106,14 +102,14 @@ fun ChemistryBalanceScreen(
 private fun ChemResultPage(
     input: String,
     result: ChemistryResult?,
-    columnState: TransformingLazyColumnState,
+    columnState: WearListState,
     contentPadding: PaddingValues,
     onEdit: () -> Unit,
     onDismiss: () -> Unit
 ) {
     val spec = rememberTransformationSpec()
 
-    TransformingLazyColumn(
+    WearListColumn(
         state = columnState,
         contentPadding = contentPadding,
         modifier = Modifier.fillMaxSize(),

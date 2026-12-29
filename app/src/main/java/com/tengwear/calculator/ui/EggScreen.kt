@@ -78,7 +78,7 @@ fun EggScreen(
 
     AppScaffold {
         ScreenScaffold(
-            timeText = { TimeText() }
+            timeText = { ScreenTimeText() }
         ) { paddingValues ->
             val config = LocalConfiguration.current
             val density = config.densityDpi / 160f

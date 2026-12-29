@@ -36,12 +36,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
-import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.material3.AppScaffold
 import androidx.wear.compose.material3.Button
 import androidx.wear.compose.material3.ButtonDefaults
-import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.TimeText
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
@@ -62,23 +59,23 @@ fun HistoryScreen(
     var expandedGroupId by remember { mutableStateOf<Long?>(null) }
     var pendingEntry by remember { mutableStateOf<HistoryEntry?>(null) }
 
-    val columnState = rememberTransformingLazyColumnState()
+    val columnState = rememberWearListState()
     val spec = rememberTransformationSpec()
 
     // ★ 最外层 Box：让 Dialog 与 AppScaffold 同级
     Box(modifier = Modifier.fillMaxSize()) {
 
         AppScaffold {
-            ScreenScaffold(
+            WearScreenScaffold(
                 scrollState = columnState,
-                timeText = { TimeText() }
+                timeText = { ScreenTimeText() }
             ) { contentPadding ->
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(contentPadding)
                 ) {
-                    TransformingLazyColumn(
+                    WearListColumn(
                         state = columnState,
                         contentPadding = PaddingValues(
                             top = 8.dp,

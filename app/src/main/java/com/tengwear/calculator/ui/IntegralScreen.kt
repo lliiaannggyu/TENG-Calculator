@@ -36,11 +36,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
-import androidx.wear.compose.foundation.lazy.TransformingLazyColumnState
-import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.material3.AppScaffold
-import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.TimeText
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
@@ -61,12 +57,12 @@ fun IntegralScreen(onDismiss: () -> Unit) {
     var stage by remember { mutableStateOf(IntegralStage.MAIN) }
     var result by remember { mutableStateOf<IntegralResult?>(null) }
 
-    val columnState = rememberTransformingLazyColumnState()
+    val columnState = rememberWearListState()
 
     AppScaffold {
-        ScreenScaffold(
+        WearScreenScaffold(
             scrollState = columnState,
-            timeText = { TimeText() }
+            timeText = { ScreenTimeText() }
         ) { contentPadding ->
             when (stage) {
                 IntegralStage.MAIN -> IntegralMain(
@@ -157,7 +153,7 @@ private fun IntegralMain(
     fx: String,
     aStr: String,
     bStr: String,
-    columnState: TransformingLazyColumnState,
+    columnState: WearListState,
     contentPadding: PaddingValues,
     onEditFx: () -> Unit,
     onEditA: () -> Unit,
@@ -168,7 +164,7 @@ private fun IntegralMain(
     val spec = rememberTransformationSpec()
     val canCalc = fx.isNotBlank() && aStr.isNotBlank() && bStr.isNotBlank()
 
-    TransformingLazyColumn(
+    WearListColumn(
         state = columnState,
         contentPadding = contentPadding,
         modifier = Modifier.fillMaxSize(),
@@ -300,14 +296,14 @@ private fun IntegralResultPage(
     aStr: String,
     bStr: String,
     result: IntegralResult?,
-    columnState: TransformingLazyColumnState,
+    columnState: WearListState,
     contentPadding: PaddingValues,
     onEdit: () -> Unit,
     onDismiss: () -> Unit
 ) {
     val spec = rememberTransformationSpec()
 
-    TransformingLazyColumn(
+    WearListColumn(
         state = columnState,
         contentPadding = contentPadding,
         modifier = Modifier.fillMaxSize(),

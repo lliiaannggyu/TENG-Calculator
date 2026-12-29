@@ -28,6 +28,7 @@ import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,6 +38,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
@@ -47,6 +49,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.wear.compose.material3.AppScaffold
@@ -57,6 +60,7 @@ import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.TimeText
 import com.tengwear.calculator.logic.ExpressionEvaluator
 import com.tengwear.calculator.ui.theme.*
+import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
@@ -64,8 +68,9 @@ import kotlin.math.log10
 import kotlin.math.max
 import kotlin.math.pow
 import kotlin.math.roundToInt
+import kotlin.math.roundToLong
 
-private enum class PlotMode { PLOT, EDIT_EXPR, INPUT_X, INPUT_Y }
+private enum class PlotMode { PLOT, EDIT_EXPR, INPUT_X, INPUT_Y, ANALYSIS }
 
 private fun niceStep(range: Double, targetTicks: Int): Double {
     if (range <= 0.0 || targetTicks <= 0) return 1.0
@@ -89,6 +94,31 @@ private fun formatTick(v: Double): String {
     } else {
         val s = String.format("%.2f", v)
         s.trimEnd('0').trimEnd('.')
+    }
+}
+
+/** 点坐标读数（与坐标系一致）：最多三位小数，去掉多余的 0。 */
+private fun formatPointValue(v: Double): String {
+    if (v.isNaN() || v.isInfinite()) return "--"
+    if (abs(v) < 5e-4) return "0"
+    if (abs(v) >= 1e5) return String.format(Locale.US, "%.2e", v)
+    val rounded = Math.round(v * 1000.0) / 1000.0
+    if (abs(rounded - rounded.roundToLong()) < 1e-9) return rounded.roundToLong().toString()
+    return String.format(Locale.US, "%.3f", rounded).trimEnd('0').trimEnd('.')
+}
+
+/** 坐标系读数：屏幕中心十字准星是「自身」，轻点平面的位置是「选点」。 */
+private fun coordinateSummary(
+    xCenter: Double,
+    yCenter: Double,
+    selectedX: Double?,
+    selectedY: Double?
+): String {
+    val self = "自身 (${formatPointValue(xCenter)}, ${formatPointValue(yCenter)})"
+    return if (selectedX != null && selectedY != null) {
+        "$self · 选点 (${formatPointValue(selectedX)}, ${formatPointValue(selectedY)})"
+    } else {
+        self
     }
 }
 
@@ -184,7 +214,7 @@ fun FunctionPlotScreen(
 
     AppScaffold {
         ScreenScaffold(
-            timeText = { TimeText() }
+            timeText = { ScreenTimeText() }
         ) { paddingValues ->
             Box(
                 modifier = Modifier
@@ -204,6 +234,12 @@ fun FunctionPlotScreen(
                         onXRangeChange = onXRangeChange,
                         selectedX = selectedX,
                         selectedY = selectedY,
+                        onPick = { wx, wy ->
+                            selectedX = wx
+                            selectedY = wy
+                            targetY = null
+                            ySolutions = emptyList()
+                        },
                         targetY = targetY,
                         ySolutions = ySolutions,
                         isFullscreen = isFullscreen,
@@ -211,6 +247,7 @@ fun FunctionPlotScreen(
                         onOpenEditor = { mode = PlotMode.EDIT_EXPR },
                         onOpenXInput = { mode = PlotMode.INPUT_X },
                         onOpenYInput = { mode = PlotMode.INPUT_Y },
+                        onOpenAnalysis = { mode = PlotMode.ANALYSIS },
                         onDismiss = onDismiss
                     )
 
@@ -261,6 +298,11 @@ fun FunctionPlotScreen(
                         },
                         onCancel = { mode = PlotMode.PLOT }
                     )
+
+                    PlotMode.ANALYSIS -> PlotAnalysisView(
+                        expression = expression,
+                        onBack = { mode = PlotMode.PLOT }
+                    )
                 }
             }
         }
@@ -292,6 +334,7 @@ private fun PlotScreen(
     onXRangeChange: (Float) -> Unit,
     selectedX: Double?,
     selectedY: Double?,
+    onPick: (x: Double, y: Double) -> Unit,
     targetY: Double?,
     ySolutions: List<Double>,
     isFullscreen: Boolean,
@@ -299,6 +342,7 @@ private fun PlotScreen(
     onOpenEditor: () -> Unit,
     onOpenXInput: () -> Unit,
     onOpenYInput: () -> Unit,
+    onOpenAnalysis: () -> Unit,
     onDismiss: () -> Unit
 ) {
     val yRange = remember(expression, xRange) {
@@ -308,9 +352,7 @@ private fun PlotScreen(
     val focusRequester = remember { FocusRequester() }
 
     LaunchedEffect(isFullscreen) {
-        if (isFullscreen) {
-            try { focusRequester.requestFocus() } catch (_: Exception) {}
-        }
+        try { focusRequester.requestFocus() } catch (_: Exception) {}
     }
 
     BackHandler(enabled = isFullscreen) {
@@ -345,30 +387,58 @@ private fun PlotScreen(
                     val dyWorld = dyPx * 2.0 * yRange / hPx
                     onPan(dxWorld, dyWorld)
                 },
-                onCanvasClick = { },
+                onPickPoint = onPick,
                 onDoubleTap = { onFullscreenChange(false) },
                 modifier = Modifier.fillMaxSize()
             )
 
-            Text(
-                text = "y = $expression  ·  拖动平移 · 双击退出",
+            Column(
                 modifier = Modifier
                     .align(Alignment.TopCenter)
-                    .padding(top = 4.dp)
-                    .clip(RoundedCornerShape(50))
-                    .background(Color.Black.copy(alpha = 0.45f))
-                    .padding(horizontal = 10.dp, vertical = 3.dp),
-                color = md_primary,
-                fontSize = 10.sp,
-                fontWeight = FontWeight.Medium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+                    .padding(top = 4.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(
+                    text = "y = $expression",
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(50))
+                        .background(Color.Black.copy(alpha = 0.45f))
+                        .padding(horizontal = 10.dp, vertical = 2.dp),
+                    color = md_primary,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Medium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = coordinateSummary(xCenter, yCenter, selectedX, selectedY),
+                    color = if (selectedX != null && selectedY != null) md_tertiary else md_primary,
+                    fontSize = 9.sp,
+                    fontWeight = FontWeight.Medium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = "拖动平移 · 轻点选点 · 双击退出",
+                    color = md_onSurfaceVariant,
+                    fontSize = 8.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
         }
     } else {
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .onRotaryScrollEvent { event ->
+                    val delta = event.verticalScrollPixels
+                    val factor = 1f - delta / 800f
+                    onXRangeChange((xRange * factor).coerceIn(0.1f, 1000f))
+                    true
+                }
+                .focusRequester(focusRequester)
+                .focusable()
                 .padding(horizontal = 8.dp, vertical = 4.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -383,13 +453,26 @@ private fun PlotScreen(
                 textAlign = TextAlign.Center
             )
 
+            // 自身坐标：视图中心（十字准星）在坐标系中的位置
+            Text(
+                text = coordinateSummary(xCenter, yCenter, null, null),
+                color = md_primary,
+                fontSize = 10.sp,
+                fontWeight = FontWeight.Medium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth()
+            )
+
             if (selectedX != null && selectedY != null) {
                 Text(
-                    text = "(${formatTick(selectedX)}, ${formatTick(selectedY)})",
+                    text = "选点 (${formatPointValue(selectedX)}, ${formatPointValue(selectedY)})",
                     color = md_tertiary,
-                    fontSize = 11.sp,
+                    fontSize = 10.sp,
                     fontWeight = FontWeight.Medium,
                     maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -402,8 +485,17 @@ private fun PlotScreen(
                 Text(
                     text = txt,
                     color = md_tertiary,
-                    fontSize = 11.sp,
+                    fontSize = 10.sp,
                     fontWeight = FontWeight.Medium,
+                    maxLines = 1,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            } else {
+                Text(
+                    text = "轻点平面选点 · 双击全屏",
+                    color = md_onSurfaceVariant,
+                    fontSize = 9.sp,
                     maxLines = 1,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth()
@@ -428,24 +520,33 @@ private fun PlotScreen(
                     selectedY = selectedY,
                     targetY = targetY,
                     ySolutions = ySolutions,
-                    onPan = null,
-                    onCanvasClick = { onFullscreenChange(true) },
-                    onDoubleTap = { },
+                    onPan = { dxPx, dyPx, wPx, hPx ->
+                        val dxWorld = dxPx * 2.0 * xRange / wPx
+                        val dyWorld = dyPx * 2.0 * yRange / hPx
+                        onPan(dxWorld, dyWorld)
+                    },
+                    onPickPoint = onPick,
+                    onDoubleTap = { onFullscreenChange(true) },
                     modifier = Modifier.fillMaxSize()
                 )
             }
 
             Spacer(Modifier.height(6.dp))
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                RoundIconButton(label = "编辑") { onOpenEditor() }
-                RoundIconButton(label = "x 值") { onOpenXInput() }
-                RoundIconButton(label = "y 值") { onOpenYInput() }
-                RoundIconButton(label = "返回") { onDismiss() }
+            // 按钮直径随可用宽度收缩（方屏 / 小屏手表上 5 个 40dp 按钮会超出屏幕）
+            BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                val buttonSize = ((maxWidth - 16.dp) / 5).coerceAtMost(40.dp)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceEvenly,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    RoundIconButton(label = "编辑", size = buttonSize) { onOpenEditor() }
+                    RoundIconButton(label = "x 值", size = buttonSize) { onOpenXInput() }
+                    RoundIconButton(label = "y 值", size = buttonSize) { onOpenYInput() }
+                    RoundIconButton(label = "分析", size = buttonSize) { onOpenAnalysis() }
+                    RoundIconButton(label = "返回", size = buttonSize) { onDismiss() }
+                }
             }
 
             Spacer(Modifier.height(4.dp))
@@ -454,11 +555,16 @@ private fun PlotScreen(
 }
 
 @Composable
-private fun RoundIconButton(label: String, onClick: () -> Unit) {
-    val fontSize = if (label.length > 1) 11.sp else 16.sp
+private fun RoundIconButton(
+    label: String,
+    size: Dp = 40.dp,
+    onClick: () -> Unit
+) {
+    // 字号随按钮直径缩放：5 个按钮时（方屏约 26dp）也能放下「x 值」这样的两字标签
+    val fontSize = (size.value * (if (label.length > 1) 0.30f else 0.42f)).sp
     Box(
         modifier = Modifier
-            .size(40.dp)
+            .size(size)
             .clip(CircleShape)
             .background(calcFunctionBg)
             .clickable { onClick() },
@@ -487,7 +593,7 @@ private fun PlotCanvas(
     targetY: Double?,
     ySolutions: List<Double>,
     onPan: ((dxPx: Float, dyPx: Float, wPx: Float, hPx: Float) -> Unit)?,
-    onCanvasClick: () -> Unit,
+    onPickPoint: (x: Double, y: Double) -> Unit,
     onDoubleTap: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -514,30 +620,50 @@ private fun PlotCanvas(
         list
     }
 
+    // 手势回调里读取最新状态，避免 pointerInput(Unit) 捕获到旧值。
+    val cxState = rememberUpdatedState(xCenter)
+    val cyState = rememberUpdatedState(yCenter)
+    val xRangeState = rememberUpdatedState(xRange)
+    val yRangeState = rememberUpdatedState(yRange)
+    val onPanState = rememberUpdatedState(onPan)
+    val onPickState = rememberUpdatedState(onPickPoint)
+    val onDoubleTapState = rememberUpdatedState(onDoubleTap)
+
     Canvas(
         modifier = modifier
             .fillMaxSize()
-            .pointerInput(onPan, xRange, yRange) {
-                if (onPan == null) return@pointerInput
+            .pointerInput(Unit) {
                 detectDragGestures(
                     onDragStart = { },
                     onDragEnd = { },
                     onDragCancel = { },
                     onDrag = { change: PointerInputChange, dragAmount: Offset ->
-                        change.consume()
-                        onPan(
-                            dragAmount.x,
-                            dragAmount.y,
-                            size.width.toFloat(),
-                            size.height.toFloat()
-                        )
+                        val pan = onPanState.value
+                        if (pan != null) {
+                            change.consume()
+                            pan(
+                                dragAmount.x,
+                                dragAmount.y,
+                                size.width.toFloat(),
+                                size.height.toFloat()
+                            )
+                        }
                     }
                 )
             }
             .pointerInput(Unit) {
                 detectTapGestures(
-                    onTap = { onCanvasClick() },
-                    onDoubleTap = { onDoubleTap() }
+                    onTap = { tap ->
+                        // 轻点平面：把像素位置换算为坐标系里的 (x, y)
+                        val w = size.width.toFloat()
+                        val h = size.height.toFloat()
+                        if (w > 0f && h > 0f) {
+                            val wx = cxState.value + (tap.x - w / 2f) / w * 2.0 * xRangeState.value
+                            val wy = cyState.value - (tap.y - h / 2f) / h * 2.0 * yRangeState.value
+                            onPickState.value(wx, wy)
+                        }
+                    },
+                    onDoubleTap = { onDoubleTapState.value() }
                 )
             }
     ) {
@@ -682,6 +808,14 @@ private fun PlotCanvas(
             val sx = mapX(selectedX)
             val sy = mapY(selectedY)
             if (sx in 0f..w && sy in 0f..h) {
+                // 自身 → 选点 的虚线
+                drawLine(
+                    color = pointColor.copy(alpha = 0.4f),
+                    start = Offset(w / 2f, h / 2f),
+                    end = Offset(sx, sy),
+                    strokeWidth = 1.1f,
+                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 6f), 0f)
+                )
                 drawCircle(pointColor, radius = 6f, center = Offset(sx, sy))
                 drawCircle(Color.White, radius = 2.5f, center = Offset(sx, sy))
             }
@@ -714,6 +848,34 @@ private fun PlotCanvas(
                 }
             }
         }
+
+        // ---- 自身坐标：视图中心的十字准星（与「自身 (x, y)」读数对应）----
+        val selfX = w / 2f
+        val selfY = h / 2f
+        val selfArm = 5.dp.toPx()
+        drawLine(
+            color = md_primary.copy(alpha = 0.9f),
+            start = Offset(selfX - selfArm, selfY),
+            end = Offset(selfX + selfArm, selfY),
+            strokeWidth = 1.4.dp.toPx()
+        )
+        drawLine(
+            color = md_primary.copy(alpha = 0.9f),
+            start = Offset(selfX, selfY - selfArm),
+            end = Offset(selfX, selfY + selfArm),
+            strokeWidth = 1.4.dp.toPx()
+        )
+        drawCircle(
+            color = md_primary.copy(alpha = 0.9f),
+            radius = 3.5.dp.toPx(),
+            center = Offset(selfX, selfY),
+            style = Stroke(width = 1.2.dp.toPx())
+        )
+        drawCircle(
+            color = Color.White.copy(alpha = 0.9f),
+            radius = 1.dp.toPx(),
+            center = Offset(selfX, selfY)
+        )
     }
 }
 

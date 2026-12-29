@@ -81,13 +81,15 @@ class ScientificCalcViewModel : ViewModel() {
         if (state.hasError) return
         val current = state.display
         when {
-            value == "." && current.contains(".") -> return
             state.isNewInput -> {
+                // 新数字：上一个结果 / 操作数里有没有小数点都不影响本次输入
+                // （例如 1.5 之后按 xʸ 运算符，再输入 2.5 的小数点不应被拦掉）
                 state = state.copy(
                     display = if (value == ".") "0." else value,
                     isNewInput = false
                 )
             }
+            value == "." && current.contains(".") -> return
             else -> {
                 if (current.length >= 14) return
                 val newDisplay = if (current == "0" && value != ".") value else current + value

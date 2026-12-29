@@ -78,8 +78,15 @@ class CalculatorViewModel(app: Application) : AndroidViewModel(app) {
             return
         }
 
-        // 整个字符串里只允许一个小数点
-        if (value == "." && cur.contains(".")) return
+        // 小数点只在「当前数字」内去重：向光标左右扫描到最近的运算符 / 括号等分隔符为止。
+        // 不能要求整个表达式只有一个小数点，否则 1.5^2.5、1.5+2.5 的第二处小数点都会被拦掉。
+        if (value == ".") {
+            var left = pos
+            while (left > 0 && (cur[left - 1].isDigit() || cur[left - 1] == '.')) left--
+            var right = pos
+            while (right < cur.length && (cur[right].isDigit() || cur[right] == '.')) right++
+            if (cur.substring(left, right).contains('.')) return
+        }
 
         // 光标在末尾且当前是纯 "0" → 替换
         if (cur == "0" && value != ".") {

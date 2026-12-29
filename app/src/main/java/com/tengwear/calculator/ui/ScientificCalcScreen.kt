@@ -14,6 +14,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -223,10 +224,12 @@ val SciCalcKeyboard4: List<List<KeyDef>> = listOf(
 
 // ============ 行宽 ============
 
-val SciCalcRowWidths1: List<Float> = listOf(1.00f, 0.96f, 0.82f, 0.62f)
-val SciCalcRowWidths2: List<Float> = listOf(1.00f, 0.96f, 0.82f, 0.62f)
-val SciCalcRowWidths3: List<Float> = listOf(1.00f, 1.00f, 0.80f, 0.62f)
-val SciCalcRowWidths4: List<Float> = listOf(1.00f, 0.96f, 0.82f, 0.62f)
+// 行宽按该行按键数量取：满 6 键的行铺满，4 键的行用 0.66 收窄。
+// （之前第 1 页 6 键的行也套用了 0.62 的扇形行宽，导致按钮被挤压 / 裁出屏幕）
+val SciCalcRowWidths1: List<Float> = listOf(1.00f, 1.00f, 1.00f, 1.00f)
+val SciCalcRowWidths2: List<Float> = listOf(1.00f, 1.00f, 1.00f, 0.66f)
+val SciCalcRowWidths3: List<Float> = listOf(1.00f, 1.00f, 0.66f, 0.66f)
+val SciCalcRowWidths4: List<Float> = listOf(1.00f, 1.00f, 1.00f, 0.66f)
 
 // ============ 界面 ============
 
@@ -251,8 +254,8 @@ fun ScientificCalcScreen(
     val screenHeight: Dp = config.screenHeightDp.dp
 
     AppScaffold {
-        ScreenScaffold(timeText = { TimeText() }) { paddingValues ->
-            Box(
+        ScreenScaffold(timeText = { ScreenTimeText() }) { paddingValues ->
+            BoxWithConstraints(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(paddingValues)
@@ -282,7 +285,11 @@ fun ScientificCalcScreen(
                         )
                     }
             ) {
-                val keypadWidth: Dp = screenWidth * 0.80f * scaleFactor
+                // 不能超过屏幕真实可用宽度，否则 6 列按键会被挤压 / 裁掉（scaleFactor 可把 0.8*1.3 放大到 >1）。
+                // 圆屏底部是弧形的：满宽的最后一行（6 键）两端会被圆形屏幕切掉，故圆屏再收窄到 ~80%。
+                val isRoundDevice = LocalConfiguration.current.isScreenRound
+                val widthCap = if (isRoundDevice) maxWidth * 0.80f else maxWidth
+                val keypadWidth: Dp = minOf(screenWidth * 0.80f * scaleFactor, widthCap)
 
                 Column(
                     modifier = Modifier.fillMaxSize(),
@@ -390,7 +397,11 @@ private fun SciDisplayArea(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 8.dp),
+                // 圆屏左上角的 DEG 按钮不能被圆形屏幕边缘切掉
+                .padding(
+                    start = if (LocalConfiguration.current.isScreenRound) 30.dp else 8.dp,
+                    end = 8.dp
+                ),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
@@ -454,15 +465,23 @@ private fun SciDisplayArea(
                 .weight(1f),
             contentAlignment = Alignment.Center
         ) {
-            Text(
-                text = display,
-                color = calcDisplayText,
-                fontSize = displayFontSize,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth()
-            )
+            BoxWithConstraints(
+                modifier = Modifier.fillMaxWidth(),
+                contentAlignment = Alignment.Center
+            ) {
+                // 按可用宽度收缩字号：长结果（如 16 位小数）不再被 Ellipsis 截断
+                val fitFontSize = if (display.isEmpty()) displayFontSize.value
+                else minOf(displayFontSize.value, maxWidth.value / (display.length.coerceAtLeast(1) * 0.62f))
+                Text(
+                    text = display,
+                    color = calcDisplayText,
+                    fontSize = fitFontSize.coerceAtLeast(8f).sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
         }
     }
 }

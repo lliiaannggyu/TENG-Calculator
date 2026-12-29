@@ -23,12 +23,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
-import androidx.wear.compose.foundation.lazy.TransformingLazyColumnState
 import androidx.wear.compose.material3.AppScaffold
 import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.EdgeButton
-import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.TimeText
 import com.tengwear.calculator.ui.theme.*
@@ -38,13 +35,14 @@ private val ThanksGold = Color(0xFFFFD700)
 
 @Composable
 fun AboutScreen(
-    columnState: TransformingLazyColumnState,
+    columnState: WearListState,
     onDismiss: () -> Unit
 ) {
+    val isSquareStyle = LocalScreenStyle.current == ScreenStyle.Square
     AppScaffold {
-        ScreenScaffold(
+        WearScreenScaffold(
             scrollState = columnState,
-            timeText = { TimeText() },
+            timeText = { ScreenTimeText() },
             edgeButton = {
                 EdgeButton(
                     onClick = onDismiss,
@@ -62,7 +60,7 @@ fun AboutScreen(
                 }
             }
         ) { contentPadding ->
-            TransformingLazyColumn(
+            WearListColumn(
                 state = columnState,
                 contentPadding = contentPadding,
                 modifier = Modifier.fillMaxSize(),
@@ -244,6 +242,10 @@ fun AboutScreen(
                             .fillMaxWidth()
                             .padding(vertical = 8.dp)
                     )
+                }
+
+                if (isSquareStyle) {
+                    item { SquareBackFooter("返回", onDismiss) }
                 }
             }
         }

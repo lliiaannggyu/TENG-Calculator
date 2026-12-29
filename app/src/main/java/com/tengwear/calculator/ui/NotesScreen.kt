@@ -42,10 +42,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
-import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.material3.AppScaffold
-import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.TimeText
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
@@ -138,14 +135,14 @@ private fun NotesListPage(
     onEdit: (Note) -> Unit,
     onDismiss: () -> Unit
 ) {
-    val columnState = rememberTransformingLazyColumnState()
+    val columnState = rememberWearListState()
     val spec = rememberTransformationSpec()
 
-    ScreenScaffold(
+    WearScreenScaffold(
         scrollState = columnState,
-        timeText = { TimeText() }
+        timeText = { ScreenTimeText() }
     ) { contentPadding ->
-        TransformingLazyColumn(
+        WearListColumn(
             state = columnState,
             contentPadding = contentPadding,
             modifier = Modifier.fillMaxSize(),

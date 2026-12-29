@@ -37,11 +37,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
-import androidx.wear.compose.foundation.lazy.TransformingLazyColumnState
-import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.material3.AppScaffold
-import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.TimeText
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
@@ -129,14 +125,14 @@ fun ChemistryCalcScreen(onDismiss: () -> Unit) {
     var stage by remember { mutableStateOf(ChemCalcStage.MAIN) }
     var result by remember { mutableStateOf<ChemistryCalcResult?>(null) }
 
-    val columnState = rememberTransformingLazyColumnState()
+    val columnState = rememberWearListState()
 
     BackHandler(enabled = stage != ChemCalcStage.MAIN) { stage = ChemCalcStage.MAIN }
 
     AppScaffold {
-        ScreenScaffold(
+        WearScreenScaffold(
             scrollState = columnState,
-            timeText = { TimeText() }
+            timeText = { ScreenTimeText() }
         ) { contentPadding ->
             when (stage) {
                 ChemCalcStage.MAIN -> ChemMain(
@@ -212,7 +208,7 @@ private fun EditorBox(contentPadding: PaddingValues, content: @Composable () -> 
 private fun ChemMain(
     mode: ChemCalcMode, formula: String, massStr: String,
     volumeStr: String, concStr: String,
-    columnState: TransformingLazyColumnState, contentPadding: PaddingValues,
+    columnState: WearListState, contentPadding: PaddingValues,
     onModeChange: (ChemCalcMode) -> Unit,
     onEditFormula: () -> Unit, onEditMass: () -> Unit,
     onEditVolume: () -> Unit, onEditConc: () -> Unit,
@@ -225,7 +221,7 @@ private fun ChemMain(
         ChemCalcMode.VOLUME -> formula.isNotBlank() && massStr.isNotBlank() && concStr.isNotBlank()
     }
 
-    TransformingLazyColumn(
+    WearListColumn(
         state = columnState, contentPadding = contentPadding,
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -538,7 +534,7 @@ private fun ChemistryCalcEditor(
 @Composable
 private fun ChemResultPage(
     mode: ChemCalcMode, formula: String, result: ChemistryCalcResult?,
-    columnState: TransformingLazyColumnState, contentPadding: PaddingValues,
+    columnState: WearListState, contentPadding: PaddingValues,
     onEdit: () -> Unit, onDismiss: () -> Unit
 ) {
     val spec = rememberTransformationSpec()
@@ -549,7 +545,7 @@ private fun ChemResultPage(
                 (mode == ChemCalcMode.MOLAR_MASS && step.startsWith("M = "))
     }
 
-    TransformingLazyColumn(
+    WearListColumn(
         state = columnState, contentPadding = contentPadding,
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(3.dp)

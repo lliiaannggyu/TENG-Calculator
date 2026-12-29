@@ -30,11 +30,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
-import androidx.wear.compose.foundation.lazy.TransformingLazyColumnState
-import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.material3.AppScaffold
-import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.TimeText
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
@@ -52,12 +48,12 @@ fun InequalitySystemScreen(onDismiss: () -> Unit) {
     var editingIndex by remember { mutableStateOf(-1) }
     var result by remember { mutableStateOf<InequalitySystemResult?>(null) }
 
-    val columnState = rememberTransformingLazyColumnState()
+    val columnState = rememberWearListState()
 
     AppScaffold {
-        ScreenScaffold(
+        WearScreenScaffold(
             scrollState = columnState,
-            timeText = { TimeText() }
+            timeText = { ScreenTimeText() }
         ) { contentPadding ->
             when (mode) {
                 ISysMode.LIST -> ISysList(
@@ -127,7 +123,7 @@ fun InequalitySystemScreen(onDismiss: () -> Unit) {
 @Composable
 private fun ISysList(
     inequalities: List<String>,
-    columnState: TransformingLazyColumnState,
+    columnState: WearListState,
     contentPadding: PaddingValues,
     onAdd: () -> Unit,
     onEdit: (Int) -> Unit,
@@ -136,7 +132,7 @@ private fun ISysList(
 ) {
     val spec = rememberTransformationSpec()
 
-    TransformingLazyColumn(
+    WearListColumn(
         state = columnState,
         contentPadding = contentPadding,
         modifier = Modifier.fillMaxSize(),
@@ -250,14 +246,14 @@ private fun CircleBtn(
 private fun ISysResult(
     inequalities: List<String>,
     result: InequalitySystemResult?,
-    columnState: TransformingLazyColumnState,
+    columnState: WearListState,
     contentPadding: PaddingValues,
     onEdit: () -> Unit,
     onDismiss: () -> Unit
 ) {
     val spec = rememberTransformationSpec()
 
-    TransformingLazyColumn(
+    WearListColumn(
         state = columnState,
         contentPadding = contentPadding,
         modifier = Modifier.fillMaxSize(),

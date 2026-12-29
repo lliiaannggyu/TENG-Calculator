@@ -62,7 +62,7 @@ internal object ExtensionItems {
         HISTORY to "查看 / 插入历史运算",
         NOTES to "随手记一笔，自动保存",
         TEMPLATES to "自建公式，输入变量即算",
-        PLOT to "绘制 y = f(x) 曲线",
+        PLOT to "绘制 y = f(x) · 自身/选点坐标",
         EQUATION to "输入方程求根",
         SYSTEM to "二元 / 三元一次方程组",
         INEQUALITY to "一元一次 / 二次不等式",

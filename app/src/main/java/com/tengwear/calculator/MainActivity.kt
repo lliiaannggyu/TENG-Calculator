@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -31,6 +32,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -40,7 +42,6 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.material3.Text
 import com.tengwear.calculator.logic.CalculatorViewModel
 import com.tengwear.calculator.logic.RecentFeatures
@@ -59,12 +60,15 @@ import com.tengwear.calculator.ui.HistoryScreen
 import com.tengwear.calculator.ui.InequalityScreen
 import com.tengwear.calculator.ui.InequalitySystemScreen
 import com.tengwear.calculator.ui.IntegralScreen
+import com.tengwear.calculator.ui.LocalScreenStyle
 import com.tengwear.calculator.ui.MonotonicityScreen
 import com.tengwear.calculator.ui.NotesScreen
 import com.tengwear.calculator.ui.NumberBaseScreen
 import com.tengwear.calculator.ui.NumberChineseScreen
 import com.tengwear.calculator.ui.PeriodicTableScreen
 import com.tengwear.calculator.ui.RegressionScreen
+import com.tengwear.calculator.ui.ScreenStyle
+import com.tengwear.calculator.ui.ScreenStyleScreen
 import com.tengwear.calculator.ui.ScientificCalcScreen
 import com.tengwear.calculator.ui.ScientificNotationScreen
 import com.tengwear.calculator.ui.SettingsOrderScreen
@@ -72,6 +76,9 @@ import com.tengwear.calculator.ui.SettingsScreen
 import com.tengwear.calculator.ui.TemplatesScreen
 import com.tengwear.calculator.ui.UnitConverterScreen
 import com.tengwear.calculator.ui.ValenceScreen
+import com.tengwear.calculator.ui.ColorThemeScreen
+import com.tengwear.calculator.ui.theme.calcPaletteById
+import com.tengwear.calculator.ui.rememberWearListState
 import com.tengwear.calculator.ui.theme.JiSuanQiTheme
 import com.tengwear.calculator.ui.theme.md_primary
 import kotlinx.coroutines.delay
@@ -79,6 +86,8 @@ import kotlinx.coroutines.delay
 private const val SCREEN_CALCULATOR         = "calculator"
 private const val SCREEN_SETTINGS           = "settings"
 private const val SCREEN_SETTINGS_ORDER     = "settings_order"
+private const val SCREEN_SCREEN_STYLE       = "screen_style"
+private const val SCREEN_COLOR_THEME        = "color_theme"
 private const val SCREEN_ABOUT              = "about"
 private const val SCREEN_EXTENSION          = "extension"
 private const val SCREEN_HISTORY            = "history"
@@ -137,6 +146,8 @@ private fun navDirection(from: String, to: String): NavDir {
 private fun backTarget(screen: String): String = when (screen) {
     SCREEN_SETTINGS          -> SCREEN_CALCULATOR
     SCREEN_SETTINGS_ORDER    -> SCREEN_SETTINGS
+    SCREEN_SCREEN_STYLE      -> SCREEN_SETTINGS
+    SCREEN_COLOR_THEME       -> SCREEN_SETTINGS
     SCREEN_ABOUT             -> SCREEN_SETTINGS
     SCREEN_EXTENSION         -> SCREEN_CALCULATOR
     SCREEN_HISTORY           -> SCREEN_EXTENSION
@@ -236,10 +247,14 @@ private fun AppRoot(
     var plotExpression by rememberSaveable { mutableStateOf("sin(x)") }
     var plotXRange by rememberSaveable { mutableFloatStateOf(10f) }
 
-    val extensionListState = rememberTransformingLazyColumnState()
-    val aboutListState = rememberTransformingLazyColumnState()
-    val settingsListState = rememberTransformingLazyColumnState()
+    val extensionListState = rememberWearListState()
+    val aboutListState = rememberWearListState()
+    val settingsListState = rememberWearListState()
     val pendingExit = remember { mutableStateOf(false) }
+
+    // 屏幕样式：Auto 跟随系统 isScreenRound；Round / Square 可手动覆盖。
+    val isScreenRound = LocalConfiguration.current.isScreenRound
+    val effectiveScreenStyle = settingsViewModel.screenStyle.resolve(isScreenRound)
 
     // 小组件点击：直接跳到对应功能页；消费后清空，允许再次打开同一个功能。
     LaunchedEffect(pendingFeature) {
@@ -276,6 +291,7 @@ private fun AppRoot(
         }
     }
 
+    CompositionLocalProvider(LocalScreenStyle provides effectiveScreenStyle) {
     AnimatedContent(
         targetState = screen,
         contentKey = { it },
@@ -326,6 +342,16 @@ private fun AppRoot(
                     pendingExit.value = false
                     screen = SCREEN_ABOUT
                 },
+                screenStyleName = settingsViewModel.screenStyle.displayName,
+                onOpenScreenStyle = {
+                    pendingExit.value = false
+                    screen = SCREEN_SCREEN_STYLE
+                },
+                colorThemeName = calcPaletteById(settingsViewModel.colorTheme).displayName,
+                onOpenColorTheme = {
+                    pendingExit.value = false
+                    screen = SCREEN_COLOR_THEME
+                },
                 onDismiss = {
                     pendingExit.value = false
                     screen = SCREEN_CALCULATOR
@@ -337,6 +363,25 @@ private fun AppRoot(
                 onMoveUp = settingsViewModel::moveExtensionUp,
                 onMoveDown = settingsViewModel::moveExtensionDown,
                 onReset = settingsViewModel::resetExtensionOrder,
+                onDismiss = {
+                    pendingExit.value = false
+                    screen = SCREEN_SETTINGS
+                }
+            )
+
+            SCREEN_SCREEN_STYLE -> ScreenStyleScreen(
+                screenStyle = settingsViewModel.screenStyle,
+                isScreenRound = isScreenRound,
+                onSelect = settingsViewModel::updateScreenStyle,
+                onDismiss = {
+                    pendingExit.value = false
+                    screen = SCREEN_SETTINGS
+                }
+            )
+
+            SCREEN_COLOR_THEME -> ColorThemeScreen(
+                paletteId = settingsViewModel.colorTheme,
+                onSelect = settingsViewModel::updateColorTheme,
                 onDismiss = {
                     pendingExit.value = false
                     screen = SCREEN_SETTINGS
@@ -542,6 +587,7 @@ private fun AppRoot(
                 }
             )
         }
+    }
     }
 }
 

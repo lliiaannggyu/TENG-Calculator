@@ -79,6 +79,8 @@ fun CalculatorScreen(
     val state = viewModel.state
 
     val keyboards = remember { listOf(StandardKeyboard, ScientificKeyboard) }
+    // 第 3 页是「传统宫格键盘」
+    val keyboardPageCount = keyboards.size + 1
     var keyboardIndex by remember { mutableIntStateOf(0) }
 
     val config = LocalConfiguration.current
@@ -86,7 +88,7 @@ fun CalculatorScreen(
     val screenHeight: Dp = config.screenHeightDp.dp
 
     AppScaffold {
-        ScreenScaffold(timeText = { TimeText() }) { paddingValues ->
+        ScreenScaffold(timeText = { ScreenTimeText() }) { paddingValues ->
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -117,7 +119,7 @@ fun CalculatorScreen(
                 )
 
                 KeyboardIndicator(
-                    total = keyboards.size,
+                    total = keyboardPageCount,
                     current = keyboardIndex,
                     modifier = Modifier.padding(bottom = 2.dp)
                 )
@@ -139,9 +141,9 @@ fun CalculatorScreen(
                                     when {
                                         absDx > absDy && absDx > threshold -> {
                                             keyboardIndex = if (totalDx < 0) {
-                                                (keyboardIndex + 1) % keyboards.size
+                                                (keyboardIndex + 1) % keyboardPageCount
                                             } else {
-                                                (keyboardIndex - 1 + keyboards.size) % keyboards.size
+                                                (keyboardIndex - 1 + keyboardPageCount) % keyboardPageCount
                                             }
                                         }
                                         absDy > absDx && totalDy > threshold -> onSwipeDown()
@@ -174,17 +176,29 @@ fun CalculatorScreen(
                         },
                         label = "keyboard_transition"
                     ) { idx ->
-                        CalcKeyboardView(
-                            rows = keyboards[idx],
-                            rowWidths = CalcRowWidths,
-                            keypadWidth = keypadWidth,
-                            onKeyClick = { handleKey(it, viewModel) },
-                            onKeyLongClick = { key ->
-                                if (key == "AC") viewModel.onClear()
-                            },
-                            firstRowScale = 0.88f,
-                            hapticEnabled = hapticEnabled
-                        )
+                        if (idx >= keyboards.size) {
+                            // 传统宫格键盘
+                            CalcGridKeyboardView(
+                                rows = GridKeyboard,
+                                onKeyClick = { handleKey(it, viewModel) },
+                                onKeyLongClick = { key ->
+                                    if (key == "AC") viewModel.onClear()
+                                },
+                                hapticEnabled = hapticEnabled
+                            )
+                        } else {
+                            CalcKeyboardView(
+                                rows = keyboards[idx],
+                                rowWidths = CalcRowWidths,
+                                keypadWidth = keypadWidth,
+                                onKeyClick = { handleKey(it, viewModel) },
+                                onKeyLongClick = { key ->
+                                    if (key == "AC") viewModel.onClear()
+                                },
+                                firstRowScale = 0.88f,
+                                hapticEnabled = hapticEnabled
+                            )
+                        }
                     }
                 }
             }

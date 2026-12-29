@@ -102,13 +102,7 @@ class RecentFeaturesWidgetService : WatchWidgetProvider() {
         }
     }
 
-    fun grid(
-        pair: Pair<String, String>,
-        pair2: Pair<String, String>,
-        pair3: Pair<String, String>,
-        allCell: Pair<String, String>
-    ) {
-    }
+
 
     private companion object {
         const val EVENT_OPEN_ALL = "open_all"

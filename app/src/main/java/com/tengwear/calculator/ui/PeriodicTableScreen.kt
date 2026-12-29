@@ -59,11 +59,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
-import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.material3.AppScaffold
 import androidx.wear.compose.material3.Button
-import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.TimeText
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
@@ -94,7 +91,7 @@ fun PeriodicTableScreen(onDismiss: () -> Unit) {
 
     val filtered = remember(query) { PeriodicElements.search(query) }
 
-    val columnState = rememberTransformingLazyColumnState()
+    val columnState = rememberWearListState()
     val spec = rememberTransformationSpec()
 
     // 图表模式下按返回键只退回列表
@@ -103,9 +100,9 @@ fun PeriodicTableScreen(onDismiss: () -> Unit) {
     }
 
     AppScaffold {
-        ScreenScaffold(
+        WearScreenScaffold(
             scrollState = columnState,
-            timeText = { TimeText() }
+            timeText = { ScreenTimeText() }
         ) { contentPadding ->
             if (chartMode) {
                 PeriodicChart(
@@ -115,7 +112,7 @@ fun PeriodicTableScreen(onDismiss: () -> Unit) {
                         .padding(contentPadding)
                 )
             } else {
-                TransformingLazyColumn(
+                WearListColumn(
                     state = columnState,
                     contentPadding = contentPadding,
                     modifier = Modifier.fillMaxSize(),

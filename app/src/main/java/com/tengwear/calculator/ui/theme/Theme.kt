@@ -5,9 +5,10 @@ import androidx.wear.compose.material3.ColorScheme
 import androidx.wear.compose.material3.MaterialTheme
 
 /**
- * Material 3 官方蓝色主题
+ * 根据当前调色板生成 ColorScheme（切换配色时重组生效）
  */
-private val BlueScheme = ColorScheme(
+@Composable
+private fun calcColorScheme(): ColorScheme = ColorScheme(
     primary = md_primary,
     onPrimary = md_onPrimary,
     primaryContainer = md_primaryContainer,
@@ -38,7 +39,7 @@ fun JiSuanQiTheme(
     themeId
 
     MaterialTheme(
-        colorScheme = BlueScheme,
+        colorScheme = calcColorScheme(),
         typography = Typography,
         content = content
     )

@@ -7,10 +7,19 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import com.tengwear.calculator.data.SettingsRepository
+import com.tengwear.calculator.ui.ExtensionItems
+import com.tengwear.calculator.ui.ScreenStyle
+import com.tengwear.calculator.ui.theme.CalcColorState
+import com.tengwear.calculator.ui.theme.calcPaletteById
 
 class SettingsViewModel(application: Application) : AndroidViewModel(application) {
 
     private val repo = SettingsRepository(application)
+
+    init {
+        // 把持久化的配色应用到全局调色板（各颜色的 getter 会驱动界面重组）
+        CalcColorState.palette = calcPaletteById(repo.colorTheme)
+    }
 
     // ============ 显示缩放 ============
 
@@ -57,6 +66,28 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         repo.firstLaunchShown = true
     }
 
+    // ============ 屏幕样式 ============
+
+    var screenStyle by mutableStateOf(ScreenStyle.fromName(repo.screenStyle))
+        private set
+
+    fun updateScreenStyle(style: ScreenStyle) {
+        screenStyle = style
+        repo.screenStyle = style.name
+    }
+
+    // ============ 配色主题 ============
+
+    var colorTheme by mutableStateOf(calcPaletteById(repo.colorTheme).id)
+        private set
+
+    fun updateColorTheme(id: String) {
+        val palette = calcPaletteById(id)
+        colorTheme = palette.id
+        repo.colorTheme = palette.id
+        CalcColorState.palette = palette
+    }
+
     // ============ 功能拓展排序 ============
 
     var extensionOrder by mutableStateOf(parseOrder(repo.extensionOrder))
@@ -89,12 +120,14 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun currentEffectiveOrder(): List<String> {
+        // 默认顺序唯一来源是 ExtensionItems.defaultOrder，避免两处列表不同步漏掉新功能。
+        val defaultOrder = ExtensionItems.defaultOrder
         val custom = extensionOrder
         val result = mutableListOf<String>()
         for (id in custom) {
-            if (id in DEFAULT_ORDER && id !in result) result.add(id)
+            if (id in defaultOrder && id !in result) result.add(id)
         }
-        for (id in DEFAULT_ORDER) {
+        for (id in defaultOrder) {
             if (id !in result) result.add(id)
         }
         return result
@@ -103,17 +136,5 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     private fun parseOrder(s: String): List<String> {
         if (s.isBlank()) return emptyList()
         return s.split(",").map { it.trim() }.filter { it.isNotBlank() }
-    }
-
-    companion object {
-        val DEFAULT_ORDER: List<String> = listOf(
-            "history", "notes", "templates", "plot", "equation", "system",
-            "inequality", "inequality_system",
-            "monotonicity", "derivative", "integral",
-            "regression", "scientific",
-            "scientific_calc",
-            "number_chinese", "number_base", "unit_converter",
-            "chemistry", "chem_calc", "periodic_table"
-        )
     }
 }
