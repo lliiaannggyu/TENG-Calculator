@@ -506,3 +506,24 @@ fun TemplateExportScreen(
         }
     }
 }
+
+// ============ Preview ============
+
+@androidx.compose.ui.tooling.preview.Preview(
+    showBackground = true,
+    backgroundColor = 0xFF111318L,
+    name = "TemplateSortTransferScreen · SortRow"
+)
+@Composable
+private fun SortRowPreview() {
+    JiSuanQiTheme {
+        SortRow(
+            name = "圆面积",
+            index = 1,
+            total = 3,
+            isManual = true,
+            onUp = {},
+            onDown = {}
+        )
+    }
+}

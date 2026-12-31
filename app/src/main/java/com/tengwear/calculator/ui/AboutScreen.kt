@@ -1,5 +1,6 @@
 package com.tengwear.calculator.ui
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -28,6 +30,8 @@ import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.EdgeButton
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.TimeText
+import com.tengwear.calculator.BuildConfig
+import com.tengwear.calculator.R
 import com.tengwear.calculator.ui.theme.*
 
 /** 捐赠人员名字用的金色 */
@@ -77,11 +81,14 @@ fun AboutScreen(
                         Box(
                             modifier = Modifier
                                 .size(56.dp)
-                                .clip(CircleShape)
-                                .background(md_primary),
+                                .clip(CircleShape),
                             contentAlignment = Alignment.Center
                         ) {
-                            Text(text = "\uD83E\uDEE1", fontSize = 26.sp)
+                            Image(
+                                painter = painterResource(id = R.drawable.ic_launcher),
+                                contentDescription = "应用图标",
+                                modifier = Modifier.fillMaxSize()
+                            )
                         }
                         Spacer(Modifier.height(10.dp))
                         Text(
@@ -100,7 +107,7 @@ fun AboutScreen(
                         )
                         Spacer(Modifier.height(4.dp))
                         Text(
-                            text = "版本 1.0.0",
+                            text = "版本 ${BuildConfig.VERSION_NAME}",
                             color = md_onSurfaceVariant,
                             fontSize = 10.sp,
                             textAlign = TextAlign.Center
@@ -112,7 +119,7 @@ fun AboutScreen(
                 item {
                     InfoCard {
                         InfoRow(label = "应用", value = "TENG 计算器")
-                        InfoRow(label = "版本", value = "1.0.0")
+                        InfoRow(label = "版本", value = BuildConfig.VERSION_NAME)
                         InfoRow(label = "平台", value = "Wear OS")
                         InfoRow(label = "开发者1", value = "TENG")
                         InfoRow(label = "开发者2", "EXEFUER")

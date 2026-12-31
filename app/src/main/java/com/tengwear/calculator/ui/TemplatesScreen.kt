@@ -412,3 +412,23 @@ internal fun MiniButton(
         )
     }
 }
+
+// ============ Preview ============
+
+@androidx.compose.ui.tooling.preview.Preview(
+    showBackground = true,
+    backgroundColor = 0xFF111318L,
+    name = "TemplatesScreen · TemplateCard"
+)
+@Composable
+private fun TemplateCardPreview() {
+    JiSuanQiTheme {
+        TemplateCard(
+            template = FormulaTemplate(1L, "圆面积", "pi*r^2", 0L),
+            selected = false,
+            multiSelect = false,
+            onClick = {},
+            onLongClick = {}
+        )
+    }
+}

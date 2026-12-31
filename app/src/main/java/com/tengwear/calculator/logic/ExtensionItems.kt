@@ -23,6 +23,7 @@ internal object ExtensionItems {
     const val PERIODIC_TABLE = "periodic_table"
     const val VALENCE = "valence"
     const val SCIENTIFIC_CALC = "scientific_calc"
+    const val KINSHIP = "kinship"
 
     val defaultOrder: List<String> = listOf(
         HISTORY, NOTES, TEMPLATES, PLOT, EQUATION, SYSTEM,
@@ -31,7 +32,8 @@ internal object ExtensionItems {
         REGRESSION, SCIENTIFIC,
         SCIENTIFIC_CALC,
         NUMBER_CHINESE, NUMBER_BASE, UNIT_CONVERTER,
-        CHEMISTRY, CHEM_CALC, PERIODIC_TABLE, VALENCE
+        CHEMISTRY, CHEM_CALC, PERIODIC_TABLE, VALENCE,
+        KINSHIP
     )
 
     private val titleMap: Map<String, String> = mapOf(
@@ -55,7 +57,8 @@ internal object ExtensionItems {
         CHEMISTRY to "化学配平",
         CHEM_CALC to "化学计算",
         PERIODIC_TABLE to "元素周期表",
-        VALENCE to "元素化合价"
+        VALENCE to "元素化合价",
+        KINSHIP to "亲戚计算器"
     )
 
     private val subtitleMap: Map<String, String> = mapOf(
@@ -79,7 +82,8 @@ internal object ExtensionItems {
         CHEMISTRY to "配平化学反应方程式",
         CHEM_CALC to "质量 · 体积 · 浓度",
         PERIODIC_TABLE to "查阅 118 种元素信息",
-        VALENCE to "常见元素的正负价态"
+        VALENCE to "常见元素的正负价态",
+        KINSHIP to "点选关系链，查亲戚称谓"
     )
 
     fun titleOf(id: String): String = titleMap[id] ?: id

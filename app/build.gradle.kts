@@ -40,6 +40,8 @@ android {
 
     buildFeatures {
         compose = true
+        // 供「关于」页读取 BuildConfig.VERSION_NAME（来自本文件的 versionName）
+        buildConfig = true
     }
 
     packaging {

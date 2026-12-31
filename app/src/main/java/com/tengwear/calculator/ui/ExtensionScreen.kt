@@ -54,6 +54,7 @@ fun ExtensionScreen(
     onOpenChemCalc: () -> Unit,
     onOpenPeriodicTable: () -> Unit,
     onOpenValence: () -> Unit,
+    onOpenKinship: () -> Unit,
     onDismiss: () -> Unit
 ) {
     val resolvedOrder = remember(order) { ExtensionItems.resolveOrder(order) }
@@ -84,6 +85,7 @@ fun ExtensionScreen(
                     ExtensionItems.CHEM_CALC -> onOpenChemCalc
                     ExtensionItems.PERIODIC_TABLE -> onOpenPeriodicTable
                     ExtensionItems.VALENCE -> onOpenValence
+                    ExtensionItems.KINSHIP -> onOpenKinship
                     else -> ({})
                 }
             )

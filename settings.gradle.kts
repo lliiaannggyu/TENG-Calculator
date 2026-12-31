@@ -22,5 +22,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "jisuanqi"
+rootProject.name = "Teng-Calculator"
 include(":app")

@@ -422,3 +422,44 @@ private fun NoteCircleButton(
         )
     }
 }
+
+// ============ Preview ============
+
+@androidx.compose.ui.tooling.preview.Preview(
+    showBackground = true,
+    backgroundColor = 0xFF111318L,
+    name = "NotesScreen · NotesListPage"
+)
+@Composable
+private fun NotesListPagePreview() {
+    JiSuanQiTheme {
+        NotesListPage(
+            notes = listOf(
+                Note(1L, "明天 9 点开会", 0L),
+                Note(2L, "买牛奶", 0L)
+            ),
+            onCreate = {},
+            onEdit = {},
+            onDismiss = {}
+        )
+    }
+}
+
+@androidx.compose.ui.tooling.preview.Preview(
+    showBackground = true,
+    backgroundColor = 0xFF111318L,
+    name = "NotesScreen · NotesEditPage"
+)
+@Composable
+private fun NotesEditPagePreview() {
+    JiSuanQiTheme {
+        NotesEditPage(
+            text = "明天 9 点开会",
+            isNew = false,
+            onTextChange = {},
+            onSave = {},
+            onDelete = {},
+            onCancel = {}
+        )
+    }
+}

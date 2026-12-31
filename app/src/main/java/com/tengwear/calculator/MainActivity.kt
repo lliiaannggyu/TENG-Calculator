@@ -76,6 +76,7 @@ import com.tengwear.calculator.ui.SettingsScreen
 import com.tengwear.calculator.ui.TemplatesScreen
 import com.tengwear.calculator.ui.UnitConverterScreen
 import com.tengwear.calculator.ui.ValenceScreen
+import com.tengwear.calculator.ui.KinshipScreen
 import com.tengwear.calculator.ui.ColorThemeScreen
 import com.tengwear.calculator.ui.theme.calcPaletteById
 import com.tengwear.calculator.ui.rememberWearListState
@@ -111,6 +112,7 @@ private const val SCREEN_CHEMISTRY          = "chemistry"
 private const val SCREEN_CHEM_CALC          = "chem_calc"
 private const val SCREEN_PERIODIC_TABLE     = "periodic_table"
 private const val SCREEN_VALENCE            = "valence"
+private const val SCREEN_KINSHIP            = "kinship"
 private const val SCREEN_EGG_UPPER          = "egg_upper"
 private const val SCREEN_EGG_LOWER          = "egg_lower"
 
@@ -121,7 +123,7 @@ private val FEATURE_SCREENS: Set<String> = setOf(
     SCREEN_MONOTONICITY, SCREEN_DERIVATIVE, SCREEN_INTEGRAL, SCREEN_REGRESSION,
     SCREEN_SCIENTIFIC, SCREEN_SCIENTIFIC_CALC, SCREEN_NUMBER_CHINESE,
     SCREEN_NUMBER_BASE, SCREEN_UNIT_CONVERTER, SCREEN_CHEMISTRY,
-    SCREEN_CHEM_CALC, SCREEN_PERIODIC_TABLE, SCREEN_VALENCE
+    SCREEN_CHEM_CALC, SCREEN_PERIODIC_TABLE, SCREEN_VALENCE, SCREEN_KINSHIP
 )
 
 /** 小组件可直达的页面：最近功能 + 「全部功能」入口。 */
@@ -171,6 +173,7 @@ private fun backTarget(screen: String): String = when (screen) {
     SCREEN_CHEM_CALC         -> SCREEN_EXTENSION
     SCREEN_PERIODIC_TABLE    -> SCREEN_EXTENSION
     SCREEN_VALENCE           -> SCREEN_EXTENSION
+    SCREEN_KINSHIP           -> SCREEN_EXTENSION
     SCREEN_EGG_UPPER         -> SCREEN_CHEMISTRY
     SCREEN_EGG_LOWER         -> SCREEN_CHEMISTRY
     else                     -> SCREEN_CALCULATOR
@@ -424,6 +427,7 @@ private fun AppRoot(
                 onOpenChemCalc = { pendingExit.value = false; screen = SCREEN_CHEM_CALC },
                 onOpenPeriodicTable = { pendingExit.value = false; screen = SCREEN_PERIODIC_TABLE },
                 onOpenValence = { pendingExit.value = false; screen = SCREEN_VALENCE },
+                onOpenKinship = { pendingExit.value = false; screen = SCREEN_KINSHIP },
                 onDismiss = {
                     pendingExit.value = false
                     screen = SCREEN_CALCULATOR
@@ -557,6 +561,10 @@ private fun AppRoot(
                 onDismiss = { pendingExit.value = false; screen = SCREEN_EXTENSION }
             )
 
+            SCREEN_KINSHIP -> KinshipScreen(
+                onDismiss = { pendingExit.value = false; screen = SCREEN_EXTENSION }
+            )
+
             SCREEN_EGG_UPPER -> EggScreen(
                 variant = 0,
                 onDismiss = {
@@ -614,4 +622,16 @@ private fun FirstLaunchIntro(onDismiss: () -> Unit) {
             modifier = Modifier.padding(horizontal = 24.dp)
         )
     }
+}
+
+// ============ Preview ============
+
+@androidx.compose.ui.tooling.preview.Preview(
+    showBackground = true,
+    backgroundColor = 0xFF111318L,
+    name = "FirstLaunchIntro"
+)
+@Composable
+private fun FirstLaunchIntroPreview() {
+    JiSuanQiTheme { FirstLaunchIntro(onDismiss = {}) }
 }

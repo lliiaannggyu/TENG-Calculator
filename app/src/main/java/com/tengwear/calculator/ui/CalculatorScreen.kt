@@ -506,3 +506,39 @@ private fun CurrentDisplay(
         }
     }
 }
+
+// ============ Preview ============
+
+@androidx.compose.ui.tooling.preview.Preview(
+    showBackground = true,
+    backgroundColor = 0xFF111318L,
+    name = "CalculatorScreen · DisplayArea"
+)
+@Composable
+private fun CalculatorDisplayAreaPreview() {
+    JiSuanQiTheme {
+        DisplayArea(
+            session = listOf(HistoryEntry("1+2", "3")),
+            currentDisplay = "123.45",
+            currentCursorPos = 6,
+            displayApprox = false,
+            isCalculating = false,
+            calcProgress = 0f,
+            screenWidth = 240.dp,
+            onCursorChange = {},
+            onHistoryClick = {},
+            onHistoryLongClick = {},
+            modifier = Modifier.fillMaxSize()
+        )
+    }
+}
+
+@androidx.compose.ui.tooling.preview.Preview(
+    showBackground = true,
+    backgroundColor = 0xFF111318L,
+    name = "CalculatorScreen · KeyboardIndicator"
+)
+@Composable
+private fun KeyboardIndicatorPreview() {
+    JiSuanQiTheme { KeyboardIndicator(total = 3, current = 1) }
+}
